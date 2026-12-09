@@ -19,7 +19,6 @@ import io.jguard.policy.model.SubjectPattern;
 import io.jguard.policy.serialization.BinaryPolicyWriter;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -126,15 +125,17 @@ class LegacyLibraryDenialIntegrationTest {
     command.add(fontDir.toString());
     command.add(variant);
 
-    Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-    String output;
-    try (InputStream in = process.getInputStream()) {
-      output = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-    }
+    // Output goes to a file, not a pipe: reading a pipe to EOF would block before the timed wait,
+    // so a JVM that hung with stdout open would hang the test instead of failing it.
+    Path log = tempDir.resolve("target-" + variant + ".log");
+    Process process =
+        new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
     if (!process.waitFor(2, TimeUnit.MINUTES)) {
-      process.destroyForcibly();
-      throw new IllegalStateException("target JVM did not exit:\n" + output);
+      process.destroyForcibly().waitFor(30, TimeUnit.SECONDS);
+      throw new IllegalStateException(
+          "target JVM did not exit:\n" + Files.readString(log, StandardCharsets.UTF_8));
     }
+    String output = Files.readString(log, StandardCharsets.UTF_8);
     assertThat(process.exitValue()).as("target JVM output:%n%s", output).isZero();
     return output;
   }
