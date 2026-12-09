@@ -21,10 +21,11 @@ package io.jguard.bootstrap;
  *
  * <h2>This is still a denial</h2>
  *
- * <p>It is a {@link SecurityException}, it is thrown by the same code path, and it stops the same
- * operations. Nothing about the decision changes -- only how much is spent explaining it. A caller
- * catching {@code SecurityException} cannot tell the difference, which is the point: suppression
- * must not be observable as permission.
+ * <p>It is an {@link EntitlementDeniedException}, and so both a {@link
+ * java.security.AccessControlException} and a {@link SecurityException}; it is thrown by the same
+ * code path, and it stops the same operations. Nothing about the decision changes -- only how much
+ * is spent explaining it. A caller catching {@code SecurityException} cannot tell the difference,
+ * which is the point: suppression must not be observable as permission.
  *
  * <h2>Why it has no stack</h2>
  *
@@ -35,7 +36,7 @@ package io.jguard.bootstrap;
  * -Djguard.denial.detail=always}, or call {@link DenialStormGuard#setDetail}, and the next denial
  * carries a full message and stack again without restarting anything.
  */
-public final class SuppressedDenial extends SecurityException {
+public final class SuppressedDenial extends EntitlementDeniedException {
 
   private static final long serialVersionUID = 1L;
 

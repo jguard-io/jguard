@@ -12,6 +12,7 @@ import io.jguard.bootstrap.AgentLogger;
 import io.jguard.bootstrap.CallerContext;
 import io.jguard.bootstrap.DenialStormGuard;
 import io.jguard.bootstrap.EnforcementMode;
+import io.jguard.bootstrap.EntitlementDeniedException;
 import io.jguard.bootstrap.Operation;
 import io.jguard.bootstrap.SuppressedDenial;
 import io.jguard.policy.model.ApplicationPolicy;
@@ -832,7 +833,7 @@ public final class PolicyEnforcer {
         String.format(
             "jGuard: access denied - package '%s' is not entitled to '%s' (%s)",
             callerPackage, capability, details);
-    return new SecurityException(message);
+    return new EntitlementDeniedException(message);
   }
 
   private SecurityException deniedNoPolicy(
@@ -842,7 +843,7 @@ public final class PolicyEnforcer {
             "jGuard: access denied - no policy for module '%s' (package='%s', operation=%s). "
                 + "Known modules: %s",
             callerModule, callerPackage, details, getModuleNames());
-    return new SecurityException(message);
+    return new EntitlementDeniedException(message);
   }
 
   /**
