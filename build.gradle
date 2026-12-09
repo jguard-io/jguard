@@ -13,7 +13,7 @@ plugins {
 
 allprojects {
   group = "io.jguard"
-  version = "0.4.2"
+  version = "0.4.3"
 }
 
 // Spotless configuration (license headers, formatting, linting)
