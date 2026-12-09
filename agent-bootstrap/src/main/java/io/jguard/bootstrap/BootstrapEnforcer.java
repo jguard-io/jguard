@@ -678,7 +678,7 @@ public final class BootstrapEnforcer {
     if (mode.blocksOnError()) {
       String msg = e != null ? e.getMessage() : "unknown error";
       LOG.error("{}: {} - blocking {} for {}", context, msg, op, args, e);
-      throw new SecurityException("jGuard: enforcement error - " + context + ": " + msg);
+      throw new EntitlementDeniedException("jGuard: enforcement error - " + context + ": " + msg);
     } else {
       String msg = e != null ? e.getMessage() : "unknown error";
       LOG.warn("{}: {} - allowing {} for {} (mode={})", context, msg, op, args, mode, e);

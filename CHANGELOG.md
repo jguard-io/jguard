@@ -5,6 +5,12 @@ All notable changes to jGuard will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - Unreleased
+
+### Changed
+
+- **Denials are now `AccessControlException`s**: jGuard throws `io.jguard.bootstrap.EntitlementDeniedException`, which extends `java.security.AccessControlException` and so is still a `SecurityException`. Libraries written for the Security Manager catch `AccessControlException` around optional work and fall back when it is refused. A plain `SecurityException` passed through that catch: PDFBox 3's `FileSystemFontProvider` scans system fonts in a static initialiser, and PDF parsing died with `ExceptionInInitializerError`. Messages are unchanged, and code that catches `SecurityException` is unaffected. `AccessControlException` is deprecated for removal; a later release will let denied file probes fail softly instead of depending on it.
+
 ## [0.4.2] - 2026-10-25
 
 ### Fixed
